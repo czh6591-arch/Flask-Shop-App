@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}编辑地址 - 电商购物平台{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-5">
+                <h2 class="text-center mb-4">
+                    <i class="fas fa-edit text-primary me-2"></i>编辑收货地址
+                </h2>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">收货人姓名</label>
+                        <input type="text" class="form-control" id="name" name="name" required value="{{ address.name }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">联系电话</label>
+                        <input type="tel" class="form-control" id="phone" name="phone" required value="{{ address.phone }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="address" class="form-label">详细地址</label>
+                        <textarea class="form-control" id="address" name="address" rows="3" required>{{ address.address }}</textarea>
+                    </div>
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="is_default" name="is_default" {% if address.is_default %}checked{% endif %}>
+                            <label class="form-check-label" for="is_default">
+                                设为默认地址
+                            </label>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i>保存修改
+                        </button>
+                        <a href="{{ url_for('addresses') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>返回地址列表
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}首页 - 电商购物平台{% endblock %}
+
+{% block content %}
+<div class="jumbotron text-center py-5 mb-5 rounded" style="background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);">
+    <h1 class="display-4">欢迎来到电商购物平台</h1>
+    <p class="lead">精选优质商品，会员专享95折优惠</p>
+    <hr class="my-4">
+    {% if not current_user or current_user.is_guest %}
+        <p>注册成为会员，购物可享受95折优惠！</p>
+        <a class="btn btn-primary btn-lg" href="{{ url_for('register') }}" role="button">立即注册</a>
+    {% else %}
+        <p>您已享受会员95折优惠，尽情购物吧！</p>
+    {% endif %}
+</div>
+
+{% for category, products in products_by_category.items() %}
+    <h2 class="category-title">{{ category.name }}</h2>
+    <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4 mb-5">
+        {% for product in products %}
+            <div class="col">
+                <div class="card product-card h-100">
+                    <img src="{{ product.image_url }}" class="card-img-top product-image" alt="{{ product.name }}" onerror="this.src='https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=product%20placeholder&image_size=square'">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">{{ product.name }}</h5>
+                        <p class="card-text text-muted small flex-grow-1">{{ product.description[:50] }}...</p>
+                        <div class="mt-auto">
+                            {% if current_user and not current_user.is_guest %}
+                                <span class="price-tag">¥{{ "%.2f"|format(product.price * 0.95) }}</span>
+                                <span class="original-price">¥{{ "%.2f"|format(product.price) }}</span>
+                                <span class="discount-badge">会员95折</span>
+                            {% else %}
+                                <span class="price-tag">¥{{ "%.2f"|format(product.price) }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-top-0">
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-primary w-100">
+                            <i class="fas fa-eye me-1"></i>查看详情
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}我的订单 - 电商购物平台{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="fas fa-receipt text-primary me-2"></i>我的订单
+</h2>
+
+{% if orders %}
+    {% for order in orders %}
+        <div class="card border-0 shadow-sm mb-3">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="text-muted">订单编号：</span>
+                    <span class="fw-bold">{{ order.id[:8] }}...</span>
+                    <span class="text-muted ms-4">下单时间：</span>
+                    <span>{{ order.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</span>
+                </div>
+                <div>
+                    {% if order.status == '订单已支付' %}
+                        <span class="order-status status-paid">
+                            <i class="fas fa-check-circle me-1"></i>{{ order.status }}
+                        </span>
+                    {% elif order.status == '订单未支付' %}
+                        <span class="order-status status-pending">
+                            <i class="fas fa-clock me-1"></i>{{ order.status }}
+                        </span>
+                    {% else %}
+                        <span class="order-status status-cancelled">
+                            <i class="fas fa-times-circle me-1"></i>{{ order.status }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="card-body">
+                {% for item in order.items[:3] %}
+                    <div class="d-flex align-items-center mb-2">
+                        <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" class="rounded" style="width: 60px; height: 60px; object-fit: cover;" onerror="this.src='https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=product%20placeholder&image_size=square'">
+                        <div class="ms-3">
+                            <h6 class="mb-0">{{ item.product.name }}</h6>
+                            {% if item.size %}
+                                <small class="text-muted">尺码：{{ item.size }}</small>
+                            {% endif %}
+                        </div>
+                        <div class="ms-auto text-end">
+                            <p class="mb-0">¥{{ "%.2f"|format(item.price) }}</p>
+                            <small class="text-muted">x {{ item.quantity }}</small>
+                        </div>
+                    </div>
+                {% endfor %}
+                {% if order.items|length > 3 %}
+                    <p class="text-muted text-center mb-0">还有 {{ order.items|length - 3 }} 件商品...</p>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+                <div>
+                    {% if order.status == '订单未支付' and order.time_remaining > 0 %}
+                        <div class="d-flex align-items-center">
+                            <span class="text-danger me-2">剩余支付时间：</span>
+                            <span class="countdown" data-order-id="{{ order.id }}" data-seconds="{{ order.time_remaining }}">
+                                --:--:--
+                            </span>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="me-3">订单金额：<span class="price-tag">¥{{ "%.2f"|format(order.total_amount) }}</span></span>
+                    <a href="{{ url_for('order_detail', order_id=order.id) }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-eye me-1"></i>查看详情
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-receipt text-muted" style="font-size: 5rem; opacity: 0.3;"></i>
+        <h3 class="text-muted mt-4">暂无订单</h3>
+        <p class="text-muted">快去挑选心仪的商品吧！</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary mt-3">
+            <i class="fas fa-home me-2"></i>去首页逛逛
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function updateCountdowns() {
+        document.querySelectorAll('.countdown').forEach(function(el) {
+            let seconds = parseInt(el.dataset.seconds);
+            if (seconds > 0) {
+                seconds--;
+                el.dataset.seconds = seconds;
+                
+                const hours = Math.floor(seconds / 3600);
+                const minutes = Math.floor((seconds % 3600) / 60);
+                const secs = seconds % 60;
+                
+                el.textContent = 
+                    String(hours).padStart(2, '0') + ':' +
+                    String(minutes).padStart(2, '0') + ':' +
+                    String(secs).padStart(2, '0');
+                
+                if (seconds <= 0) {
+                    location.reload();
+                }
+            }
+        });
+    }
+    
+    updateCountdowns();
+    setInterval(updateCountdowns, 1000);
+</script>
+{% endblock %}

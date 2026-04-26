@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block title %}支付 - 电商购物平台{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white text-center">
+                <h2 class="mb-0">
+                    <i class="fas fa-credit-card text-primary me-2"></i>确认支付
+                </h2>
+            </div>
+            <div class="card-body p-5">
+                <div class="alert alert-info mb-4" role="alert">
+                    <h6 class="alert-heading"><i class="fas fa-info-circle me-1"></i>支付模拟说明</h6>
+                    <p class="mb-0">本页面为模拟支付页面，无需真实支付。请点击下方按钮模拟支付结果。</p>
+                </div>
+
+                <div class="card bg-light mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">订单信息</h5>
+                        <div class="row mb-3">
+                            <div class="col-sm-3 text-muted">收货人：</div>
+                            <div class="col-sm-9">{{ address.name }} {{ address.phone }}</div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-sm-3 text-muted">收货地址：</div>
+                            <div class="col-sm-9">{{ address.address }}</div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-sm-3 text-muted">商品数量：</div>
+                            <div class="col-sm-9">{{ current_user.cart_items|length }} 件</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card bg-light mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">商品清单</h5>
+                        {% for item in current_user.cart_items %}
+                            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                                <div>
+                                    {{ item.product.name }}
+                                    {% if item.size %}
+                                        <span class="text-muted">({{ item.size }})</span>
+                                    {% endif %}
+                                    <span class="text-muted">x {{ item.quantity }}</span>
+                                </div>
+                                <span>¥{{ "%.2f"|format(item.total_price) }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="text-center mb-4">
+                    <h4>应付金额</h4>
+                    <span class="price-tag" style="font-size: 2.5rem;">¥{{ "%.2f"|format(total_amount) }}</span>
+                </div>
+
+                <form method="POST">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <button type="submit" name="payment_success" value="true" class="btn btn-success btn-lg w-100" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); border: none;">
+                                <i class="fas fa-check-circle me-2"></i>模拟支付成功
+                            </button>
+                        </div>
+                        <div class="col-md-6">
+                            <button type="submit" name="payment_success" value="false" class="btn btn-danger btn-lg w-100" style="background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%); border: none;">
+                                <i class="fas fa-times-circle me-2"></i>模拟支付失败
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="alert alert-warning mt-4" role="alert">
+                    <h6 class="alert-heading"><i class="fas fa-clock me-1"></i>重要提示</h6>
+                    <p class="mb-0">订单创建后需在15分钟内完成支付，超时订单将自动取消。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

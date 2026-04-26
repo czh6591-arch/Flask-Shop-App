@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}注册 - 电商购物平台{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-5">
+                <h2 class="text-center mb-4">
+                    <i class="fas fa-user-plus text-primary me-2"></i>用户注册
+                </h2>
+                <div class="alert alert-success mb-4" role="alert">
+                    <h6 class="alert-heading"><i class="fas fa-crown me-1"></i>会员专享</h6>
+                    <p class="mb-0">注册成为会员后，购物可享受95折优惠！</p>
+                </div>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">邮箱地址</label>
+                        <input type="email" class="form-control" id="email" name="email" required placeholder="请输入邮箱地址">
+                        <div class="form-text">我们不会向任何第三方分享您的邮箱</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">密码</label>
+                        <input type="password" class="form-control" id="password" name="password" required placeholder="请输入至少8位密码">
+                        <div class="form-text">密码长度至少为8位</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="confirm_password" class="form-label">确认密码</label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" required placeholder="请再次输入密码">
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-user-plus me-2"></i>注册
+                        </button>
+                    </div>
+                </form>
+                <hr class="my-4">
+                <div class="text-center">
+                    <p class="mb-0">已有账户？</p>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary mt-2">
+                        <i class="fas fa-sign-in-alt me-2"></i>立即登录
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
