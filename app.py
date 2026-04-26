@@ -429,9 +429,20 @@ def checkout():
     if not current_user.addresses:
         return redirect(url_for('add_address', next='checkout'))
     
+    total_amount = 0
+    original_total = 0
+    for item in current_user.cart_items:
+        total_amount += item.total_price
+        original_total += item.product.price * item.quantity
+    
+    discount = original_total - total_amount
+    
     return render_template('checkout.html', 
                          current_user=current_user,
-                         default_address=default_address)
+                         default_address=default_address,
+                         total_amount=total_amount,
+                         original_total=original_total,
+                         discount=discount)
 
 
 @app.route('/add_address', methods=['GET', 'POST'])
@@ -685,7 +696,7 @@ def order_time_remaining(order_id):
 def init_db():
     db.create_all()
     
-    if not Category.query.first():
+    if Category.query.first():
         return
     
     clothing = Category(name='衣物类')

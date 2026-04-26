@@ -104,13 +104,11 @@
                 {% if current_user and not current_user.is_guest %}
                     <div class="d-flex justify-content-between mb-2">
                         <span>商品原价</span>
-                        <span>
-                            ¥{{ "%.2f"|format(current_user.cart_items|sum(attribute='product.price') * current_user.cart_items|sum(attribute='quantity') if current_user.cart_items else 0) }}
-                        </span>
+                        <span>¥{{ "%.2f"|format(original_total) }}</span>
                     </div>
                     <div class="d-flex justify-content-between mb-2 text-success">
                         <span>会员优惠</span>
-                        <span>- ¥{{ "%.2f"|format((current_user.cart_items|sum(attribute='product.price') * current_user.cart_items|sum(attribute='quantity') if current_user.cart_items else 0) * 0.05) }}</span>
+                        <span>- ¥{{ "%.2f"|format(discount) }}</span>
                     </div>
                 {% endif %}
                 
@@ -118,7 +116,7 @@
                 <div class="d-flex justify-content-between mb-4">
                     <span class="fw-bold">应付总额</span>
                     <span class="price-tag" style="font-size: 1.5rem;">
-                        ¥{{ "%.2f"|format(current_user.cart_items|sum(attribute='total_price')) }}
+                        ¥{{ "%.2f"|format(total_amount) }}
                     </span>
                 </div>
                 
