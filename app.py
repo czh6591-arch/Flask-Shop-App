@@ -137,9 +137,21 @@ def get_current_user():
     
     guest_id = session.get('guest_id')
     if guest_id:
-        return User.query.get(guest_id)
+        guest_user = User.query.get(guest_id)
+        if guest_user:
+            return guest_user
     
-    return None
+    guest_id = str(uuid.uuid4())
+    session['guest_id'] = guest_id
+    guest_user = User(
+        id=guest_id,
+        email=f'guest_{guest_id}@example.com',
+        is_guest=True
+    )
+    guest_user.set_password(str(uuid.uuid4()))
+    db.session.add(guest_user)
+    db.session.commit()
+    return guest_user
 
 
 @app.route('/')
@@ -567,6 +579,9 @@ def payment():
             total_amount=total_amount
         )
         
+        db.session.add(order)
+        db.session.flush()
+        
         if payment_success:
             order.status = '订单已支付'
             for item in current_user.cart_items:
@@ -593,7 +608,6 @@ def payment():
                 db.session.add(order_item)
             flash('支付未成功，订单已保存，请在15分钟内完成支付')
         
-        db.session.add(order)
         db.session.commit()
         session.pop('selected_address_id', None)
         

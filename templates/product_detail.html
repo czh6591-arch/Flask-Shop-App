@@ -58,7 +58,7 @@
                     <i class="fas fa-shopping-cart me-2"></i>加入购物车
                 </button>
                 <a href="{{ url_for('toggle_favorite', product_id=product.id) }}" class="btn {% if is_favorite %}btn-danger{% else %}btn-outline-danger{% endif %} btn-lg">
-                    <i class="fas fa-heart{% if not is_favorite %}-far{% endif %}"></i>
+                    <i class="{% if is_favorite %}fas{% else %}far{% endif %} fa-heart"></i>
                 </a>
             </div>
         </form>
