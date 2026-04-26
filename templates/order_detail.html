@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}订单详情 - 电商购物平台{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h2 class="mb-0">
+                    <i class="fas fa-receipt text-primary me-2"></i>订单详情
+                </h2>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-1">订单编号：{{ order.id }}</h5>
+                            <p class="text-muted mb-0">下单时间：{{ order.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                        </div>
+                        <div>
+                            {% if order.status == '订单已支付' %}
+                                <span class="order-status status-paid" style="font-size: 1.1rem;">
+                                    <i class="fas fa-check-circle me-1"></i>{{ order.status }}
+                                </span>
+                            {% elif order.status == '订单未支付' %}
+                                <span class="order-status status-pending" style="font-size: 1.1rem;">
+                                    <i class="fas fa-clock me-1"></i>{{ order.status }}
+                                </span>
+                            {% else %}
+                                <span class="order-status status-cancelled" style="font-size: 1.1rem;">
+                                    <i class="fas fa-times-circle me-1"></i>{{ order.status }}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                {% if order.status == '订单未支付' and order.time_remaining > 0 %}
+                    <div class="alert alert-warning text-center mb-4" role="alert">
+                        <h5 class="alert-heading"><i class="fas fa-clock me-2"></i>请尽快完成支付</h5>
+                        <p class="mb-2">订单将在以下时间后自动取消：</p>
+                        <div class="countdown" data-order-id="{{ order.id }}" data-seconds="{{ order.time_remaining }}" style="font-size: 2rem;">
+                            --:--:--
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div class="card bg-light mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <i class="fas fa-map-marker-alt me-2"></i>收货信息
+                        </h5>
+                        <div class="row mb-2">
+                            <div class="col-sm-2 text-muted">收货人：</div>
+                            <div class="col-sm-10">{{ order.address.name }} {{ order.address.phone }}</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-2 text-muted">地址：</div>
+                            <div class="col-sm-10">{{ order.address.address }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card bg-light mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <i class="fas fa-shopping-bag me-2"></i>商品清单
+                        </h5>
+                        {% for item in order.items %}
+                            <div class="d-flex align-items-center py-3 border-bottom">
+                                <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" class="rounded" style="width: 80px; height: 80px; object-fit: cover;" onerror="this.src='https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=product%20placeholder&image_size=square'">
+                                <div class="ms-3 flex-grow-1">
+                                    <h6 class="mb-1">{{ item.product.name }}</h6>
+                                    {% if item.size %}
+                                        <small class="text-muted">尺码：{{ item.size }}</small>
+                                    {% endif %}
+                                    <p class="text-muted small mb-0">单价：¥{{ "%.2f"|format(item.price) }}</p>
+                                </div>
+                                <div class="text-end">
+                                    <p class="mb-1">数量：{{ item.quantity }}</p>
+                                    <p class="price-tag mb-0">¥{{ "%.2f"|format(item.price * item.quantity) }}</p>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <i class="fas fa-calculator me-2"></i>订单金额
+                        </h5>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold" style="font-size: 1.2rem;">订单总额：</span>
+                            <span class="price-tag" style="font-size: 1.8rem;">¥{{ "%.2f"|format(order.total_amount) }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {% if order.status == '订单未支付' and order.time_remaining > 0 %}
+                    <div class="mt-4">
+                        <form method="POST" action="{{ url_for('pay_order', order_id=order.id) }}">
+                            <div class="alert alert-info mb-3" role="alert">
+                                <i class="fas fa-info-circle me-1"></i>
+                                请在15分钟内完成支付，超时订单将自动取消。
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <button type="submit" name="payment_success" value="true" class="btn btn-success btn-lg w-100" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); border: none;">
+                                        <i class="fas fa-check-circle me-2"></i>模拟支付成功
+                                    </button>
+                                </div>
+                                <div class="col-md-6">
+                                    <button type="submit" name="payment_success" value="false" class="btn btn-danger btn-lg w-100" style="background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%); border: none;">
+                                        <i class="fas fa-times-circle me-2"></i>模拟支付失败
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                {% endif %}
+
+                <div class="mt-4 text-center">
+                    <a href="{{ url_for('orders') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-arrow-left me-2"></i>返回订单列表
+                    </a>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary ms-2">
+                        <i class="fas fa-home me-2"></i>继续购物
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function updateCountdown() {
+        const countdownEl = document.querySelector('.countdown');
+        if (!countdownEl) return;
+        
+        let seconds = parseInt(countdownEl.dataset.seconds);
+        if (seconds > 0) {
+            seconds--;
+            countdownEl.dataset.seconds = seconds;
+            
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            
+            countdownEl.textContent = 
+                String(hours).padStart(2, '0') + ':' +
+                String(minutes).padStart(2, '0') + ':' +
+                String(secs).padStart(2, '0');
+            
+            if (seconds <= 0) {
+                location.reload();
+            }
+        }
+    }
+    
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+</script>
+{% endblock %}

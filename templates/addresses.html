@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}收货地址 - 电商购物平台{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-map-marker-alt text-primary me-2"></i>收货地址
+    </h2>
+    <a href="{{ url_for('add_address') }}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>添加地址
+    </a>
+</div>
+
+{% if addresses %}
+    <div class="row">
+        {% for address in addresses %}
+            <div class="col-md-6 mb-3">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h5 class="card-title">
+                                    {{ address.name }}
+                                    <span class="text-muted ms-2">{{ address.phone }}</span>
+                                    {% if address.is_default %}
+                                        <span class="badge bg-primary ms-2">默认</span>
+                                    {% endif %}
+                                </h5>
+                                <p class="card-text text-muted">{{ address.address }}</p>
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mt-3">
+                            <a href="{{ url_for('edit_address', address_id=address.id) }}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-edit me-1"></i>编辑
+                            </a>
+                            <a href="{{ url_for('delete_address', address_id=address.id) }}" class="btn btn-outline-danger btn-sm" onclick="return confirm('确定要删除这个地址吗？')">
+                                <i class="fas fa-trash me-1"></i>删除
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-map-marker-alt text-muted" style="font-size: 5rem; opacity: 0.3;"></i>
+        <h3 class="text-muted mt-4">暂无收货地址</h3>
+        <p class="text-muted">添加一个收货地址以便顺利完成订单</p>
+        <a href="{{ url_for('add_address') }}" class="btn btn-primary mt-3">
+            <i class="fas fa-plus me-2"></i>添加地址
+        </a>
+    </div>
+{% endif %}
+{% endblock %}
