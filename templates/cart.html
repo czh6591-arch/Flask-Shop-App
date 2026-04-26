@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block title %}购物车 - 电商购物平台{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="fas fa-shopping-cart text-primary me-2"></i>购物车
+</h2>
+
+{% if cart_items %}
+    <div class="row">
+        <div class="col-md-8">
+            {% for item in cart_items %}
+                <div class="card mb-3 border-0 shadow-sm">
+                    <div class="row g-0">
+                        <div class="col-md-3">
+                            <img src="{{ item.product.image_url }}" class="img-fluid rounded-start" alt="{{ item.product.name }}" style="height: 150px; width: 100%; object-fit: cover;" onerror="this.src='https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=product%20placeholder&image_size=square'">
+                        </div>
+                        <div class="col-md-9">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h5 class="card-title">
+                                            <a href="{{ url_for('product_detail', product_id=item.product.id) }}" class="text-decoration-none text-dark">
+                                                {{ item.product.name }}
+                                            </a>
+                                        </h5>
+                                        {% if item.size %}
+                                            <p class="card-text text-muted">尺码：{{ item.size }}</p>
+                                        {% endif %}
+                                        <p class="card-text text-muted">分类：{{ item.product.category.name }}</p>
+                                    </div>
+                                    <a href="{{ url_for('remove_from_cart', item_id=item.id) }}" class="text-danger" onclick="return confirm('确定要移除这个商品吗？')">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <div class="d-flex align-items-center">
+                                        <form action="{{ url_for('update_cart', item_id=item.id) }}" method="POST" class="d-flex">
+                                            <button type="submit" name="action" value="decrease" class="btn btn-outline-secondary btn-sm">
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                            <span class="mx-3 fw-bold">{{ item.quantity }}</span>
+                                            <button type="submit" name="action" value="increase" class="btn btn-outline-secondary btn-sm">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <div class="text-end">
+                                        {% if current_user and not current_user.is_guest %}
+                                            <span class="price-tag">¥{{ "%.2f"|format(item.total_price) }}</span>
+                                            <div class="small text-muted">
+                                                单价：¥{{ "%.2f"|format(item.product.price * 0.95) }}
+                                                <span class="original-price">¥{{ "%.2f"|format(item.product.price) }}</span>
+                                            </div>
+                                        {% else %}
+                                            <span class="price-tag">¥{{ "%.2f"|format(item.total_price) }}</span>
+                                            <div class="small text-muted">
+                                                单价：¥{{ "%.2f"|format(item.product.price) }}
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm sticky-top" style="top: 80px;">
+                <div class="card-body">
+                    <h5 class="card-title mb-4">订单摘要</h5>
+                    
+                    {% if current_user and not current_user.is_guest %}
+                        <div class="alert alert-success" role="alert">
+                            <i class="fas fa-crown me-1"></i>会员专享95折优惠
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info" role="alert">
+                            <a href="{{ url_for('register') }}" class="text-decoration-none">注册成为会员</a>可享受95折优惠
+                        </div>
+                    {% endif %}
+                    
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>商品总数</span>
+                        <span>{{ cart_items|length }} 件</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fw-bold">应付总额</span>
+                        <span class="price-tag" style="font-size: 1.3rem;">¥{{ "%.2f"|format(total_amount) }}</span>
+                    </div>
+                    
+                    <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-credit-card me-2"></i>去结算
+                    </a>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary w-100 mt-2">
+                        <i class="fas fa-shopping-bag me-2"></i>继续购物
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="text-center py-5">
+        <i class="fas fa-shopping-cart text-muted" style="font-size: 5rem; opacity: 0.3;"></i>
+        <h3 class="text-muted mt-4">购物车为空</h3>
+        <p class="text-muted">快去挑选心仪的商品吧！</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary mt-3">
+            <i class="fas fa-home me-2"></i>去首页逛逛
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

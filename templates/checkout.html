@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}结算 - 电商购物平台{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    <i class="fas fa-cash-register text-primary me-2"></i>确认订单
+</h2>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-map-marker-alt me-2"></i>收货地址
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if current_user.addresses %}
+                    <form method="POST" id="addressForm">
+                        {% for address in current_user.addresses %}
+                            <div class="form-check card mb-2 {% if address.is_default %}border-primary{% endif %}" style="cursor: pointer;">
+                                <div class="card-body p-3" onclick="document.getElementById('address_{{ address.id }}').checked = true; document.getElementById('addressForm').submit();">
+                                    <input class="form-check-input" type="radio" name="address_id" id="address_{{ address.id }}" value="{{ address.id }}" {% if address.is_default %}checked{% endif %} style="position: absolute; top: 50%; transform: translateY(-50%);">
+                                    <label class="form-check-label d-block ms-4" for="address_{{ address.id }}">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <strong>{{ address.name }}</strong>
+                                                <span class="text-muted ms-2">{{ address.phone }}</span>
+                                                {% if address.is_default %}
+                                                    <span class="badge bg-primary ms-2">默认</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <p class="text-muted mb-0 mt-1">{{ address.address }}</p>
+                                    </label>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </form>
+                    <div class="mt-3">
+                        <a href="{{ url_for('add_address', next='checkout') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-plus me-2"></i>添加新地址
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-map-marker-alt text-muted" style="font-size: 3rem;"></i>
+                        <p class="text-muted mt-2">暂无收货地址</p>
+                        <a href="{{ url_for('add_address', next='checkout') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>添加地址
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-shopping-bag me-2"></i>商品清单
+                </h5>
+            </div>
+            <div class="card-body">
+                {% for item in current_user.cart_items %}
+                    <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                        <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" class="rounded" style="width: 80px; height: 80px; object-fit: cover;" onerror="this.src='https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=product%20placeholder&image_size=square'">
+                        <div class="ms-3 flex-grow-1">
+                            <h6 class="mb-1">{{ item.product.name }}</h6>
+                            {% if item.size %}
+                                <p class="text-muted small mb-1">尺码：{{ item.size }}</p>
+                            {% endif %}
+                            <p class="text-muted small mb-0">数量：{{ item.quantity }}</p>
+                        </div>
+                        <div class="text-end">
+                            {% if current_user and not current_user.is_guest %}
+                                <span class="price-tag">¥{{ "%.2f"|format(item.total_price) }}</span>
+                            {% else %}
+                                <span class="price-tag">¥{{ "%.2f"|format(item.total_price) }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm sticky-top" style="top: 80px;">
+            <div class="card-body">
+                <h5 class="card-title mb-4">订单摘要</h5>
+                
+                {% if current_user and not current_user.is_guest %}
+                    <div class="alert alert-success" role="alert">
+                        <i class="fas fa-crown me-1"></i>会员专享95折优惠
+                    </div>
+                {% endif %}
+                
+                <div class="d-flex justify-content-between mb-2">
+                    <span>商品总数</span>
+                    <span>{{ current_user.cart_items|length }} 件</span>
+                </div>
+                
+                {% if current_user and not current_user.is_guest %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>商品原价</span>
+                        <span>
+                            ¥{{ "%.2f"|format(current_user.cart_items|sum(attribute='product.price') * current_user.cart_items|sum(attribute='quantity') if current_user.cart_items else 0) }}
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 text-success">
+                        <span>会员优惠</span>
+                        <span>- ¥{{ "%.2f"|format((current_user.cart_items|sum(attribute='product.price') * current_user.cart_items|sum(attribute='quantity') if current_user.cart_items else 0) * 0.05) }}</span>
+                    </div>
+                {% endif %}
+                
+                <hr>
+                <div class="d-flex justify-content-between mb-4">
+                    <span class="fw-bold">应付总额</span>
+                    <span class="price-tag" style="font-size: 1.5rem;">
+                        ¥{{ "%.2f"|format(current_user.cart_items|sum(attribute='total_price')) }}
+                    </span>
+                </div>
+                
+                {% if current_user.addresses %}
+                    <button type="submit" form="addressForm" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-arrow-right me-2"></i>去支付
+                    </button>
+                {% else %}
+                    <a href="{{ url_for('add_address', next='checkout') }}" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-plus me-2"></i>添加地址
+                    </a>
+                {% endif %}
+                
+                <a href="{{ url_for('cart') }}" class="btn btn-outline-secondary w-100 mt-2">
+                    <i class="fas fa-arrow-left me-2"></i>返回购物车
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

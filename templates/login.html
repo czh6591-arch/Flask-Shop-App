@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}登录 - 电商购物平台{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-5">
+                <h2 class="text-center mb-4">
+                    <i class="fas fa-sign-in-alt text-primary me-2"></i>用户登录
+                </h2>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="email" class="form-label">邮箱地址</label>
+                        <input type="email" class="form-control" id="email" name="email" required placeholder="请输入注册邮箱">
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">密码</label>
+                        <input type="password" class="form-control" id="password" name="password" required placeholder="请输入密码">
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-sign-in-alt me-2"></i>登录
+                        </button>
+                    </div>
+                </form>
+                <hr class="my-4">
+                <div class="text-center">
+                    <p class="mb-0">还没有账户？</p>
+                    <a href="{{ url_for('register') }}" class="btn btn-outline-primary mt-2">
+                        <i class="fas fa-user-plus me-2"></i>立即注册
+                    </a>
+                </div>
+                <div class="alert alert-info mt-4" role="alert">
+                    <h6 class="alert-heading"><i class="fas fa-info-circle me-1"></i>温馨提示</h6>
+                    <p class="mb-0">登录成为会员后，购物可享受95折优惠！</p>
+                </div>
+                <div class="alert alert-success mt-2" role="alert">
+                    <h6 class="alert-heading"><i class="fas fa-shopping-bag me-1"></i>游客模式</h6>
+                    <p class="mb-0">您也可以直接浏览商品并加入购物车，无需登录即可购物。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
